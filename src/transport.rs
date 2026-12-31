@@ -20,15 +20,17 @@ const CLOSE_TIMEOUT: Duration = Duration::from_millis(500);
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum Compatibility {
     Revision2,
+    Revision3,
     ReadOnlyUnknownRevision(u32),
 }
 
 impl Compatibility {
     #[must_use]
     pub const fn writes_allowed(self) -> bool {
-        matches!(self, Self::Revision2)
+        matches!(self, Self::Revision2 | Self::Revision3)
     }
 }
 
@@ -64,10 +66,10 @@ impl WaveLinkClient {
         let (socket, _) = connect_async(request).await.map_err(map_transport)?;
         let state = Arc::new(Mutex::new(State { socket, next_id: 1 }));
         let application = rpc::<ApplicationInfo>(&state, "getApplicationInfo").await?;
-        let compatibility = if application.interface_revision == 2 {
-            Compatibility::Revision2
-        } else {
-            Compatibility::ReadOnlyUnknownRevision(application.interface_revision)
+        let compatibility = match application.interface_revision {
+            2 => Compatibility::Revision2,
+            3 => Compatibility::Revision3,
+            revision => Compatibility::ReadOnlyUnknownRevision(revision),
         };
         let writes = if compatibility.writes_allowed() {
             vec![
@@ -356,6 +358,23 @@ mod tests {
         assert_eq!(snapshot.input_devices.len(), 1);
         assert_eq!(snapshot.output_devices.len(), 1);
         assert!(snapshot.application.extra.contains_key("futureField"));
+        client.close().await.expect("close client");
+        server.await.expect("server task");
+    }
+
+    #[tokio::test]
+    async fn revision_3_allows_writes() {
+        let (endpoint, server) = server(3).await;
+        let client = WaveLinkClient::connect(&endpoint)
+            .await
+            .expect("connect client");
+        assert_eq!(client.compatibility(), Compatibility::Revision3);
+        assert!(client.compatibility().writes_allowed());
+        assert!(
+            client
+                .capabilities()
+                .can_write(crate::WriteCapability::PerMixState)
+        );
         client.close().await.expect("close client");
         server.await.expect("server task");
     }

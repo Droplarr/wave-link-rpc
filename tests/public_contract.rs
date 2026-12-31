@@ -1,8 +1,8 @@
 use std::time::Duration;
 use wave_link_rpc::{
-    BatchResult, Capabilities, Channel, ChannelId, ChannelMixState, ConnectionState, Discovery,
-    FadeCurve, FadeOptions, MixId, Operation, ReadCapability, Result, SynchronizedClient, Volume,
-    WaveLinkClient, WriteCapability,
+    ApplicationInfo, BatchResult, Capabilities, Channel, ChannelId, ChannelMixState,
+    ConnectionState, Discovery, FadeCurve, FadeOptions, MixId, Operation, ReadCapability, Result,
+    SynchronizedClient, Volume, WaveLinkClient, WriteCapability,
 };
 
 #[test]
@@ -21,6 +21,19 @@ fn public_models_round_trip_through_serde() {
         serde_json::from_str::<Volume>(&json).expect("deserialize volume"),
         volume
     );
+}
+
+#[test]
+fn revision_3_application_info_is_read() {
+    let case: serde_json::Value = serde_json::from_str(include_str!(
+        "../conformance/revision-3/application-info.json"
+    ))
+    .expect("fixture");
+    let info: ApplicationInfo =
+        serde_json::from_value(case["input"]["result"].clone()).expect("application info");
+    assert_eq!(info.interface_revision, 3);
+    assert_eq!(info.app_id.as_deref(), Some("EWL"));
+    assert_eq!(info.application_version.as_deref(), Some("3.x-redacted"));
 }
 
 #[test]

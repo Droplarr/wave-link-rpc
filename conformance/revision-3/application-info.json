@@ -1,0 +1,19 @@
+{
+  "case": "revision-3-application-info",
+  "input": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "appID": "EWL",
+      "operatingSystem": "windows",
+      "name": "Elgato Wave Link",
+      "version": "3.x-redacted",
+      "build": 0,
+      "interfaceRevision": 3
+    }
+  },
+  "expected": {
+    "interfaceRevision": 3,
+    "writePolicy": "verified-capabilities-only"
+  }
+}

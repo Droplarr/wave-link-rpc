@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApplicationInfo {
-    #[serde(default)]
+    #[serde(default, alias = "appID")]
     pub app_id: Option<String>,
-    #[serde(default)]
+    #[serde(default, alias = "version")]
     pub application_version: Option<String>,
     #[serde(default)]
     pub build: Option<Value>,
