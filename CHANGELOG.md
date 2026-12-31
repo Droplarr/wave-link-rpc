@@ -2,6 +2,14 @@
 
 All notable changes are documented here. Releases follow Semantic Versioning.
 
+## 0.2.0 - 2026-12-31
+
+- Added interface revision 3 (Wave Link 3.5) with the same reads and writes as
+  revision 2, after a live bounded-write round trip.
+- Read the application ID and version under the names that Wave Link 3.5 uses.
+- Breaking: `Compatibility` has a `Revision3` variant and is now
+  non-exhaustive.
+
 ## 0.1.1 - 2026-07-31
 
 - Added normalized channel volume, mute, and participating-mix accessors with

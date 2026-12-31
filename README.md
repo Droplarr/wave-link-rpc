@@ -4,8 +4,8 @@ An unofficial, community-maintained Rust SDK for Wave Link's loopback RPC
 interface. This project is not affiliated with or endorsed by Elgato or Corsair.
 
 The crate is published on [crates.io](https://crates.io/crates/wave-link-rpc).
-Rust `0.1` targets Windows 11 x64 and Wave Link interface revision 2. Unknown
-revisions are write-locked; the legacy revision-1 protocol family is
+Rust `0.2` targets Windows 11 x64 and Wave Link interface revisions 2 and 3.
+Unknown revisions are write-locked; the legacy revision-1 protocol family is
 unsupported.
 
 The public API uses normalized typed IDs, values, capabilities, and errors.
@@ -28,7 +28,7 @@ async fn main() -> wave_link_rpc::Result<()> {
 ```
 
 Every connection calls `getApplicationInfo` before exposing capabilities.
-Revision 2 enables only the write families validated by the compatibility
+Revisions 2 and 3 enable only the write families validated by the compatibility
 matrix. Unknown revisions remain read-only. Disconnected operations are never
 queued for replay.
 
